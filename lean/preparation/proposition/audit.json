@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "At p=0 the constructor gives the normalized identity. At p=1 it gives the Smolin state, and the definition includes p=1/3.",
+      "clause": "noisy-state",
+      "conclusion": "The constructor is p times the state in (G4) plus (1−p) times I₁₆/16, matching the normalized mixture in (G6).",
+      "definitions": "Fin 2 to the fourth product gives dimension sixteen. The Pauli Y convention is iXZ, and the three right-associated fourth tensor powers enter the Smolin sum.",
+      "dependencies": "The definitions use finite complex matrices, real scalar multiplication, and Mathlib’s Kronecker product for the displayed ordering.",
+      "hypotheses": "On the closed interval both mixture coefficients are nonnegative and sum to one. The state definition uses no other noise parameters.",
+      "nonvacuity": "The four-qubit matrix space is nonempty and the allowed parameters include the maximally mixed state at p=0.",
+      "quantifiers": "The noisy-state constructor takes one real parameter. The outer target passes every p in the closed unit interval to it.",
+      "scope_and_credit": "This clause transcribes the state used by Zhu et al. in (G4) and (G6). Appendix G.2 credits the prior Smolin construction in ref. [64].",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Weight zero contributes nothing and can be omitted to recover the paper’s positive-weight convention. An empty mixture cannot have weight sum one.",
+      "clause": "partition-separability",
+      "conclusion": "The two convex hulls and the finite bipartite mixtures implement SEP(P); index reassociation sends the first two qubits into one block and the last two into the other.",
+      "definitions": "A density matrix is positive semidefinite with trace one. Finite products of spectral decompositions equate the mixed-block and pure-block convex hulls.",
+      "dependencies": "The construction uses the matrix positive semidefinite predicate, trace, real convex hulls and product-index reassociation.",
+      "hypotheses": "The mixture weights are nonnegative reals summing to one. Each product factor has the dimension of its specified block.",
+      "nonvacuity": "A weight-one tensor product of normalized block identities lies in the separable set for each of the four partitions.",
+      "quantifiers": "The bipartite predicate existentially chooses a finite index set and weights, with a universal density condition for each pair of factors.",
+      "scope_and_credit": "Equation (G5) uses one fixed partition at a time. Equations (1) and (E5) provide the product-pure convention for the block factors.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The norm is nonnegative and vanishes on an equal matrix pair. An attained distance of zero thus gives a separable noisy state for that partition.",
+      "clause": "hilbert-schmidt-norm",
+      "conclusion": "The four IsLeast assertions separately require a realized distance and a lower bound on all competitor distances, as needed for the minimum in (G5).",
+      "definitions": "The difference is multiplied on the left by its conjugate transpose; the square root of the real trace is the Hilbert–Schmidt norm.",
+      "dependencies": "The norm uses Mathlib’s conjugate transpose, matrix product, complex real part, trace, and real square root.",
+      "hypotheses": "The matrices share the same sixteen-dimensional row and column spaces. Membership in the particular separable set is imposed by each distance set.",
+      "nonvacuity": "The normalized identity is an eligible competitor in every partition and coincides with the noisy state at p=0.",
+      "quantifiers": "The distance constructor takes two complex matrices on the four-qubit space. The target existentially ranges over actual separable competitors for every admissible p.",
+      "scope_and_credit": "The unsquared Hilbert–Schmidt norm is the distance convention of Zhu et al. in §II and (G5). The Lean formula carries the same normalization.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The condition p≤1/3 includes equality. At p=0 the distance is zero and at p=1 it is sqrt(3)/6.",
+      "clause": "one-versus-three",
+      "conclusion": "The first conjunct fixes the attained distance to zero for p≤1/3 and to (sqrt(3)/4)(p−1/3) for p>1/3, matching (G8).",
+      "definitions": "The right-associated qubit index factors as Fin 2 × (Fin 2 × Fin 2 × Fin 2). Its two factors correspond to qubit 1 and the other three qubits.",
+      "dependencies": "This conjunct uses smolinIsBipartiteSeparable, smolinHsDist and smolinDistanceValue. The IsLeast membership condition encodes attainment.",
+      "hypotheses": "The only parameter restriction is p in the closed unit interval. The triple block carries a single density matrix on an eight-dimensional space.",
+      "nonvacuity": "The tensor product of the two block identities with their respective trace-one normalizations is an admissible competitor.",
+      "quantifiers": "For every real p in Set.Icc 0 1, the first IsLeast quantifies over distances from the noisy state to separable matrices for the 1:3 cut.",
+      "scope_and_credit": "Zhu et al. name this representative partition after (G5) and propose the value in (G7)–(G8). Figure 10 reports numerical support.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The branch at p=1/3 is the zero branch. The positive branch is in force through p=1 and gives sqrt(3)/6 there.",
+      "clause": "one-one-two",
+      "conclusion": "The second conjunct gives the same two-branch value with attainment for the partition {1}:{2}:{3,4}.",
+      "definitions": "The space is split into two singleton qubits and the two-qubit block {3,4}. The real convex hull is taken over the resulting three-factor density products.",
+      "dependencies": "The distance set uses smolinSepOneOneTwo and smolinHsDist, and its least value is the shared smolinDistanceValue.",
+      "hypotheses": "The three local density matrices act in dimensions 2, 2 and 4 respectively. The parameter restrictions are inherited from the outer quantifier.",
+      "nonvacuity": "The real convex hull contains the product of normalized identities of sizes 2, 2 and 4, giving a competitor even at p=0.",
+      "quantifiers": "The second conjunct holds for every real p in the same closed interval and compares distances from the noisy state to the fixed three-block set.",
+      "scope_and_credit": "This is the tripartition named after (G5). The authors give the conjectured formula in (G7)–(G8) and plot the tripartition in Fig. 10.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The distance is zero at p=0 and p=1/3, and the positive branch at p=1 gives sqrt(3)/6.",
+      "clause": "four-singletons",
+      "conclusion": "The third conjunct gives the same piecewise attained minimum for full separability, including a lower bound on every such competitor.",
+      "definitions": "smolinSepFull is the real convex hull of products of four two-dimensional density matrices, one on each singleton qubit.",
+      "dependencies": "The distance set uses smolinSepFull and smolinHsDist, and shares smolinDistanceValue with the preceding two conjuncts.",
+      "hypotheses": "Each factor is positive semidefinite and trace one. The visibility may take any value in the closed interval [0,1].",
+      "nonvacuity": "Four normalized single-qubit identities give a product state in the fully separable set, so the competitor set contains I₁₆/16.",
+      "quantifiers": "For every real p in the closed unit interval, the third conjunct ranges over distances to states in the four-singleton separable set.",
+      "scope_and_credit": "The four-singleton representative is listed after (G5) and plotted in Fig. 10. The piecewise value comes from the authors’ conjecture (G7)–(G8).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "This cut has distance zero at both endpoints, at the threshold and above it through p=1.",
+      "clause": "two-pairs",
+      "conclusion": "The IsLeast value is exactly zero. Membership in the distance set requires a separable state at distance zero and hence the noisy state itself is separable.",
+      "definitions": "Reassociating both row and column indices by Equiv.prodAssoc gives two factors of dimension four, for {1,2} and {3,4}.",
+      "dependencies": "smolinSepTwoTwo uses the bipartite predicate after matrix reindexing. The fourth conjunct applies the same Hilbert–Schmidt norm.",
+      "hypotheses": "Separability is with respect to the two indicated blocks and the visibility hypothesis remains the whole closed unit interval.",
+      "nonvacuity": "The normalized identity is a pair-product state at p=0. The source identifies separability of the Smolin endpoint, and convexity preserves that property for its white-noise mixture.",
+      "quantifiers": "The fourth conjunct has the same outer quantifier over real p in [0,1] and compares with all competitors of the two-pair type.",
+      "scope_and_credit": "Appendix G.2 cites ref. [64] for the Smolin separability exception. Convexity with the normalized identity extends that case through the family shown in Fig. 10.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "73b872535bbcaeb33f348bd790970fdb4fc740305ed847e089f61d68dc6b57c8",
+  "repository": "lean4human/L4H-20261210-083025-CCEE-NoisySmolinHilbertSchmidtDistanceConjecture",
+  "reviewer_operation": "site-review-BdKISa39uTkXRTaEuGGb5HJASRmyDl-dcvjXTX3kSc0",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Appendix G.2 fixes the state, the white-noise family, the partition-dependent Hilbert–Schmidt minimum and the four representative partitions. The frozen statement gives all three conjectured distance curves of (G7)–(G8) in their evaluated form and the two-pair zero curve implied by the prior separability and convexity. The lower branch includes p=1/3 and the full closed visibility interval is preserved. Each of the four IsLeast conjuncts includes attainment. The paired-block exception takes precedence when reading the later shorthand “across any partition” in the witness paragraph. The OSD question in §VI concerns another witness construction and is outside the Appendix G.2 distance claim.",
+  "source_digest": "9a38b3e897cfdeeee33a57bb45fa84f6e9d13bafd9b45c43a2163d542609340d",
+  "target_id": "proposition"
+}

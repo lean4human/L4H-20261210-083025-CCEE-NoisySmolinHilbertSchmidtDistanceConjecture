@@ -1,0 +1,116 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $I_{16}$ be the identity on four qubits and let $\\sigma_x,\\sigma_y,\\sigma_z$ be the Pauli matrices. Define the Smolin state $\\rho_S$ and its white-noise mixture $\\rho_p$ by\n$$\n\\rho_S=\\frac{I_{16}+\\sigma_x^{\\otimes 4}+\\sigma_y^{\\otimes 4}+\\sigma_z^{\\otimes 4}}{16},\n\\qquad\n\\rho_p=p\\rho_S+(1-p)\\frac{I_{16}}{16}.\n$$",
+      "id": "noisy-state",
+      "lean_fragment": "private abbrev SmolinQubits := Fin 2 × Fin 2 × Fin 2 × Fin 2\n\nprivate def smolinPauliX : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]\n\nprivate def smolinPauliZ : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]\n\nprivate noncomputable def smolinPauli : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ :=\n  ![1, smolinPauliX, Complex.I • (smolinPauliX * smolinPauliZ), smolinPauliZ]\n\nprivate noncomputable def smolinTensorFourth (j : Fin 4) : Matrix SmolinQubits SmolinQubits ℂ :=\n  smolinPauli j ⊗ₖ (smolinPauli j ⊗ₖ (smolinPauli j ⊗ₖ smolinPauli j))\n\nprivate noncomputable def smolinCorrelations : Matrix SmolinQubits SmolinQubits ℂ :=\n  smolinTensorFourth 1 + smolinTensorFourth 2 + smolinTensorFourth 3\n\nprivate noncomputable def smolinState : Matrix SmolinQubits SmolinQubits ℂ :=\n  (1 / 16 : ℂ) • (1 + smolinCorrelations)\n\nprivate noncomputable def noisySmolin (p : ℝ) : Matrix SmolinQubits SmolinQubits ℂ :=\n  p • smolinState + (1 - p) • ((1 / 16 : ℂ) • 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a partition $\\mathcal P$ of the four qubits, let $\\mathrm{SEP}(\\mathcal P)$ consist of the finite convex mixtures of tensor products of density matrices, one density matrix for each block. Each density matrix is positive semidefinite with trace one. Write",
+      "id": "partition-separability",
+      "lean_fragment": "private def smolinIsDensity {ι : Type*} [Fintype ι] (ρ : Matrix ι ι ℂ) : Prop :=\n  ρ.PosSemidef ∧ Matrix.trace ρ = 1\n\nprivate def smolinIsBipartiteSeparable {A B : Type*} [Fintype A] [Fintype B]\n    (ρ : Matrix (A × B) (A × B) ℂ) : Prop :=\n  ∃ (n : ℕ) (p : Fin n → ℝ) (σ : Fin n → Matrix A A ℂ) (τ : Fin n → Matrix B B ℂ),\n    (∀ t, 0 ≤ p t) ∧\n      (∑ t, p t = 1) ∧\n      (∀ t, smolinIsDensity (σ t) ∧ smolinIsDensity (τ t)) ∧\n      ρ = ∑ t, (p t : ℂ) • (σ t ⊗ₖ τ t)\n\nprivate def smolinSepOneOneTwo : Set (Matrix SmolinQubits SmolinQubits ℂ) :=\n  convexHull ℝ {ρ | ∃ (a b : Matrix (Fin 2) (Fin 2) ℂ)\n    (c : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ),\n    smolinIsDensity a ∧ smolinIsDensity b ∧ smolinIsDensity c ∧ ρ = a ⊗ₖ (b ⊗ₖ c)}\n\nprivate def smolinSepFull : Set (Matrix SmolinQubits SmolinQubits ℂ) :=\n  convexHull ℝ {ρ | ∃ (a b c d : Matrix (Fin 2) (Fin 2) ℂ),\n    smolinIsDensity a ∧ smolinIsDensity b ∧ smolinIsDensity c ∧ smolinIsDensity d ∧\n      ρ = a ⊗ₖ (b ⊗ₖ (c ⊗ₖ d))}\n\nprivate def smolinSepTwoTwo : Set (Matrix SmolinQubits SmolinQubits ℂ) :=\n  {ρ | smolinIsBipartiteSeparable (ρ.submatrix (Equiv.prodAssoc (Fin 2) (Fin 2) (Fin 2 × Fin 2))\n    (Equiv.prodAssoc (Fin 2) (Fin 2) (Fin 2 × Fin 2)))}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a partition $\\mathcal P$ of the four qubits, let $\\mathrm{SEP}(\\mathcal P)$ consist of the finite convex mixtures of tensor products of density matrices, one density matrix for each block. Each density matrix is positive semidefinite with trace one. Write\n$$\nD_{\\mathcal P}(\\rho)=\\min_{\\tau\\in\\mathrm{SEP}(\\mathcal P)}\\|\\rho-\\tau\\|_{\\mathrm{HS}},\n\\qquad\n\\|X\\|_{\\mathrm{HS}}=\\sqrt{\\operatorname{Re}\\operatorname{tr}(X^\\dagger X)}.\n$$",
+      "id": "hilbert-schmidt-norm",
+      "lean_fragment": "private noncomputable def smolinHsDist (X Y : Matrix SmolinQubits SmolinQubits ℂ) : ℝ :=\n  Real.sqrt (Matrix.trace ((X - Y)ᴴ * (X - Y))).re",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every real $p\\in[0,1]$, the following distances are attained minima. For each of the partitions $\\{1\\}:\\{2,3,4\\}$, $\\{1\\}:\\{2\\}:\\{3,4\\}$, and $\\{1\\}:\\{2\\}:\\{3\\}:\\{4\\}$,\n$$\nD_{\\mathcal P}(\\rho_p)=\n\\begin{cases}\n0 & 0\\le p\\le \\tfrac13,\\\\\n\\tfrac{\\sqrt{3}}4\\left(p-\\tfrac13\\right) & \\tfrac13<p\\le 1.\n\\end{cases}\n$$",
+      "id": "one-versus-three",
+      "lean_fragment": "private noncomputable def smolinDistanceValue (p : ℝ) : ℝ :=\n  if p ≤ 1 / 3 then 0 else Real.sqrt 3 / 4 * (p - 1 / 3)\n\ndef wishpool_target_prop : Prop := ∀ p ∈ Set.Icc (0 : ℝ) 1,\n  IsLeast {d | ∃ σ, smolinIsBipartiteSeparable σ ∧ d = smolinHsDist (noisySmolin p) σ}\n    (smolinDistanceValue p) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every real $p\\in[0,1]$, the following distances are attained minima. For each of the partitions $\\{1\\}:\\{2,3,4\\}$, $\\{1\\}:\\{2\\}:\\{3,4\\}$, and $\\{1\\}:\\{2\\}:\\{3\\}:\\{4\\}$,\n$$\nD_{\\mathcal P}(\\rho_p)=\n\\begin{cases}\n0 & 0\\le p\\le \\tfrac13,\\\\\n\\tfrac{\\sqrt{3}}4\\left(p-\\tfrac13\\right) & \\tfrac13<p\\le 1.\n\\end{cases}\n$$",
+      "id": "one-one-two",
+      "lean_fragment": "  IsLeast {d | ∃ σ ∈ smolinSepOneOneTwo, d = smolinHsDist (noisySmolin p) σ}\n    (smolinDistanceValue p) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every real $p\\in[0,1]$, the following distances are attained minima. For each of the partitions $\\{1\\}:\\{2,3,4\\}$, $\\{1\\}:\\{2\\}:\\{3,4\\}$, and $\\{1\\}:\\{2\\}:\\{3\\}:\\{4\\}$,\n$$\nD_{\\mathcal P}(\\rho_p)=\n\\begin{cases}\n0 & 0\\le p\\le \\tfrac13,\\\\\n\\tfrac{\\sqrt{3}}4\\left(p-\\tfrac13\\right) & \\tfrac13<p\\le 1.\n\\end{cases}\n$$",
+      "id": "four-singletons",
+      "lean_fragment": "  IsLeast {d | ∃ σ ∈ smolinSepFull, d = smolinHsDist (noisySmolin p) σ}\n    (smolinDistanceValue p) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For the partition $\\{1,2\\}:\\{3,4\\}$, the distance is $D_{\\mathcal P}(\\rho_p)=0$ throughout $[0,1]$.",
+      "id": "two-pairs",
+      "lean_fragment": "  IsLeast {d | ∃ σ ∈ smolinSepTwoTwo, d = smolinHsDist (noisySmolin p) σ} 0",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-059ab88546e94613535cb1bd8e461553419818e2",
+  "reading": {
+    "en": {
+      "contribution": "The frozen target states four attained minima in the Hilbert–Schmidt norm, using finite-dimensional complex density matrices. The fixed TrureTuring theorem supplies a proof of their conjunction for every real visibility in the closed unit interval.",
+      "credit": "Xuanran Zhu, Keyi Huang, Chao Zhang, Xinfang Nie, Qi Zhao and Dawei Lu conjectured the distance formula and reported numerical support in arXiv:2610.17592v1, Appendix G.2 and Fig. 10. That section cites prior two-pair separability. The fixed TrureTuring result proves the four attained distance formulas.",
+      "motivation": "An exact white-noise distance curve identifies when the Hilbert–Schmidt distance becomes positive for each of the three entangled partition types in Fig. 10. The nearest-distance calculation also supplies the geometric scale used in the paper’s witness construction.",
+      "statement": "For every real $p\\in[0,1]$, the following distances are attained minima. For each of the partitions $\\{1\\}:\\{2,3,4\\}$, $\\{1\\}:\\{2\\}:\\{3,4\\}$, and $\\{1\\}:\\{2\\}:\\{3\\}:\\{4\\}$,\n$$\nD_{\\mathcal P}(\\rho_p)=\n\\begin{cases}\n0 & 0\\le p\\le \\tfrac13,\\\\\n\\tfrac{\\sqrt{3}}4\\left(p-\\tfrac13\\right) & \\tfrac13<p\\le 1.\n\\end{cases}\n$$\n\nFor the partition $\\{1,2\\}:\\{3,4\\}$, the distance is $D_{\\mathcal P}(\\rho_p)=0$ throughout $[0,1]$.",
+      "title": "Hilbert–Schmidt distance conjecture for noisy four-qubit Smolin states"
+    },
+    "zh": {
+      "contribution": "冻结命题以有限维复密度矩阵表述四个可达到的最小值。TrureTuring 的固定声明证明了闭区间内每个实数能见度下这四项结论的合取。",
+      "credit": "Xuanran Zhu、Keyi Huang、Chao Zhang、Xinfang Nie、Qi Zhao 和 Dawei Lu 在 arXiv:2610.17592v1 附录 G.2 提出距离公式，并在图 10 给出数值支持。该节援引了两对划分的已知可分性。四种划分的可达到距离公式由固定的 TrureTuring 声明证明。",
+      "motivation": "精确的白噪声距离曲线给出图 10 中前三种划分的希尔伯特–施密特距离何时为正，也给出论文构造几何纠缠见证所用的距离尺度。",
+      "statement": "对每个实数 $p\\in[0,1]$，以下距离均为可达到的最小值。对划分 $\\{1\\}:\\{2,3,4\\}$、$\\{1\\}:\\{2\\}:\\{3,4\\}$ 和 $\\{1\\}:\\{2\\}:\\{3\\}:\\{4\\}$ 中的每一种，均有\n$$\nD_{\\mathcal P}(\\rho_p)=\n\\begin{cases}\n0 & 0\\le p\\le \\tfrac13,\\\\\n\\tfrac{\\sqrt{3}}4\\left(p-\\tfrac13\\right) & \\tfrac13<p\\le 1.\n\\end{cases}\n$$\n\n对于划分 $\\{1,2\\}:\\{3,4\\}$，在整个 $[0,1]$ 上均有 $D_{\\mathcal P}(\\rho_p)=0$。",
+      "title": "含白噪声的四量子比特 Smolin 态的希尔伯特–施密特距离猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-083025-CCEE-NoisySmolinHilbertSchmidtDistanceConjecture",
+  "review_scope": {
+    "boundary_cases": "The domain includes p=0 and p=1. The zero branch includes p=1/3, and the upper branch is positive for every admissible p above it, taking value sqrt(3)/6 at p=1. The pair partition remains zero at all three endpoints and threshold.",
+    "correspondence": {
+      "conclusion": "For each of the first three listed partitions, the distance has an attained minimum equal to zero for p at most 1/3 and to (sqrt(3)/4)(p − 1/3) above 1/3. The attained minimum for the two-pair partition equals zero throughout.",
+      "correspondence": "Four IsLeast conjuncts are evaluated in one fixed order. Each requires a member of the actual distance set and a lower bound for every member. Two-pair index reassociation acts on both matrix coordinates to evaluate separability across {1,2}:{3,4}.",
+      "definitions": "The four-qubit Pauli tensor state and its normalized white-noise mixture are (G4) and (G6). Equation (G5) minimizes the Hilbert–Schmidt norm over the specified partition. The product-pure convention in (1) and (E5) gives the same finite convex hull as block density products by local spectral decomposition.",
+      "hypotheses": "The sole visibility hypothesis is that a real p belongs to the closed interval [0,1]. All four qubits are two-dimensional, and density operators on each specified block are positive semidefinite with trace one.",
+      "reviewer": "site-review-BdKISa39uTkXRTaEuGGb5HJASRmyDl-dcvjXTX3kSc0",
+      "scope": "The target covers the four representative partitions of the four-qubit white-noise family in Appendix G.2. Source equations (G7) and (G8) specify the same distance value. The clause about the two-pair case carries the prior separability cited by the authors. The proposition asserts existence of attaining states with the stated values.",
+      "source_statement": "Appendix G.2 of arXiv:2610.17592v1, PDF p. 11, states the conjecture as (G7) and gives its evaluated form in (G8). The paragraph preceding (G6) identifies the two-pair separable exception, also represented in Fig. 10 on p. 12."
+    },
+    "dependencies": "The frozen target imports Mathlib for finite complex matrices, matrix order, Kronecker products, trace, convex hulls and IsLeast. The proposed proof cites the separate pinned TrureTuring declaration result.",
+    "domains": "Four copies of Fin 2 index the complex 16-by-16 state matrices. Tensor blocks have dimensions 2, 4 or 8 as indicated by their qubit counts. Convex weights and distance values are real.",
+    "nonvacuity": "The unit interval includes p=0, 1/3 and 1. The normalized identity is a product of four normalized local identities and belongs to every competing separable set. IsLeast also requires attainment for each input.",
+    "preparer": "site-publication-059ab88546e94613535cb1bd8e461553419818e2",
+    "reviewer": "site-review-BdKISa39uTkXRTaEuGGb5HJASRmyDl-dcvjXTX3kSc0",
+    "source_sha256": "9a38b3e897cfdeeee33a57bb45fa84f6e9d13bafd9b45c43a2163d542609340d",
+    "target_digest": "7dca80bf695ec5fe7e8ea78055259d7d764f14c51f48b639642b31a5c6525206"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Xuanran Zhu",
+      "Keyi Huang",
+      "Chao Zhang",
+      "Xinfang Nie",
+      "Qi Zhao",
+      "Dawei Lu"
+    ],
+    "locator": "Appendix G.2, “Four-qubit Smolin state”, printed and PDF p. 11, Eqs. (G4)–(G8). Eqs. (G7)–(G8) give the conjecture. Figure 10 on p. 12 plots the four partitions.",
+    "path": "README.md",
+    "prior_credit": "Zhu et al. posed the distance formula in Appendix G.2 and reported numerical support in Fig. 10. TrureTuring proved the four attained distance formulas in the fixed Lean declaration cited below.",
+    "revision": "059ab88546e94613535cb1bd8e461553419818e2",
+    "sha256": "9a38b3e897cfdeeee33a57bb45fa84f6e9d13bafd9b45c43a2163d542609340d"
+  },
+  "source_digest": "9a38b3e897cfdeeee33a57bb45fa84f6e9d13bafd9b45c43a2163d542609340d",
+  "sources": {
+    "README.md": {
+      "sha256": "9a38b3e897cfdeeee33a57bb45fa84f6e9d13bafd9b45c43a2163d542609340d"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix\nopen scoped BigOperators ComplexOrder MatrixOrder Kronecker\n\nprivate abbrev SmolinQubits := Fin 2 × Fin 2 × Fin 2 × Fin 2\n\nprivate def smolinPauliX : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]\n\nprivate def smolinPauliZ : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]\n\nprivate noncomputable def smolinPauli : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ :=\n  ![1, smolinPauliX, Complex.I • (smolinPauliX * smolinPauliZ), smolinPauliZ]\n\nprivate noncomputable def smolinTensorFourth (j : Fin 4) : Matrix SmolinQubits SmolinQubits ℂ :=\n  smolinPauli j ⊗ₖ (smolinPauli j ⊗ₖ (smolinPauli j ⊗ₖ smolinPauli j))\n\nprivate noncomputable def smolinCorrelations : Matrix SmolinQubits SmolinQubits ℂ :=\n  smolinTensorFourth 1 + smolinTensorFourth 2 + smolinTensorFourth 3\n\nprivate noncomputable def smolinState : Matrix SmolinQubits SmolinQubits ℂ :=\n  (1 / 16 : ℂ) • (1 + smolinCorrelations)\n\nprivate noncomputable def noisySmolin (p : ℝ) : Matrix SmolinQubits SmolinQubits ℂ :=\n  p • smolinState + (1 - p) • ((1 / 16 : ℂ) • 1)\n\nprivate def smolinIsDensity {ι : Type*} [Fintype ι] (ρ : Matrix ι ι ℂ) : Prop :=\n  ρ.PosSemidef ∧ Matrix.trace ρ = 1\n\nprivate def smolinIsBipartiteSeparable {A B : Type*} [Fintype A] [Fintype B]\n    (ρ : Matrix (A × B) (A × B) ℂ) : Prop :=\n  ∃ (n : ℕ) (p : Fin n → ℝ) (σ : Fin n → Matrix A A ℂ) (τ : Fin n → Matrix B B ℂ),\n    (∀ t, 0 ≤ p t) ∧\n      (∑ t, p t = 1) ∧\n      (∀ t, smolinIsDensity (σ t) ∧ smolinIsDensity (τ t)) ∧\n      ρ = ∑ t, (p t : ℂ) • (σ t ⊗ₖ τ t)\n\nprivate def smolinSepOneOneTwo : Set (Matrix SmolinQubits SmolinQubits ℂ) :=\n  convexHull ℝ {ρ | ∃ (a b : Matrix (Fin 2) (Fin 2) ℂ)\n    (c : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ),\n    smolinIsDensity a ∧ smolinIsDensity b ∧ smolinIsDensity c ∧ ρ = a ⊗ₖ (b ⊗ₖ c)}\n\nprivate def smolinSepFull : Set (Matrix SmolinQubits SmolinQubits ℂ) :=\n  convexHull ℝ {ρ | ∃ (a b c d : Matrix (Fin 2) (Fin 2) ℂ),\n    smolinIsDensity a ∧ smolinIsDensity b ∧ smolinIsDensity c ∧ smolinIsDensity d ∧\n      ρ = a ⊗ₖ (b ⊗ₖ (c ⊗ₖ d))}\n\nprivate def smolinSepTwoTwo : Set (Matrix SmolinQubits SmolinQubits ℂ) :=\n  {ρ | smolinIsBipartiteSeparable (ρ.submatrix (Equiv.prodAssoc (Fin 2) (Fin 2) (Fin 2 × Fin 2))\n    (Equiv.prodAssoc (Fin 2) (Fin 2) (Fin 2 × Fin 2)))}\n\nprivate noncomputable def smolinHsDist (X Y : Matrix SmolinQubits SmolinQubits ℂ) : ℝ :=\n  Real.sqrt (Matrix.trace ((X - Y)ᴴ * (X - Y))).re\n\nprivate noncomputable def smolinDistanceValue (p : ℝ) : ℝ :=\n  if p ≤ 1 / 3 then 0 else Real.sqrt 3 / 4 * (p - 1 / 3)\n\ndef wishpool_target_prop : Prop := ∀ p ∈ Set.Icc (0 : ℝ) 1,\n  IsLeast {d | ∃ σ, smolinIsBipartiteSeparable σ ∧ d = smolinHsDist (noisySmolin p) σ}\n    (smolinDistanceValue p) ∧\n  IsLeast {d | ∃ σ ∈ smolinSepOneOneTwo, d = smolinHsDist (noisySmolin p) σ}\n    (smolinDistanceValue p) ∧\n  IsLeast {d | ∃ σ ∈ smolinSepFull, d = smolinHsDist (noisySmolin p) σ}\n    (smolinDistanceValue p) ∧\n  IsLeast {d | ∃ σ ∈ smolinSepTwoTwo, d = smolinHsDist (noisySmolin p) σ} 0\n",
+    "state": "preparing",
+    "target_digest": "7dca80bf695ec5fe7e8ea78055259d7d764f14c51f48b639642b31a5c6525206"
+  },
+  "target_id": "proposition"
+}
