@@ -9,5 +9,38 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-083025-CCEE-NoisySmolinHilbertSchmidtDistanceConjecture",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every real $p\\in[0,1]$, the following distances are attained minima. For each of the partitions $\\{1\\}:\\{2,3,4\\}$, $\\{1\\}:\\{2\\}:\\{3,4\\}$, and $\\{1\\}:\\{2\\}:\\{3\\}:\\{4\\}$,\n$$\nD_{\\mathcal P}(\\rho_p)=\n\\begin{cases}\n0 & 0\\le p\\le \\tfrac13,\\\\\n\\tfrac{\\sqrt{3}}4\\left(p-\\tfrac13\\right) & \\tfrac13<p\\le 1.\n\\end{cases}\n$$\n\nFor the partition $\\{1,2\\}:\\{3,4\\}$, the distance is $D_{\\mathcal P}(\\rho_p)=0$ throughout $[0,1]$.",
+          "title": "Hilbert–Schmidt distance conjecture for noisy four-qubit Smolin states",
+          "value": "The formula gives an exact reference for Fig. 10 over the whole white-noise family and identifies where the Hilbert–Schmidt distance becomes positive for the three partitions."
+        },
+        "zh": {
+          "statement": "对每个实数 $p\\in[0,1]$，以下距离均为可达到的最小值。对划分 $\\{1\\}:\\{2,3,4\\}$、$\\{1\\}:\\{2\\}:\\{3,4\\}$ 和 $\\{1\\}:\\{2\\}:\\{3\\}:\\{4\\}$ 中的每一种，均有\n$$\nD_{\\mathcal P}(\\rho_p)=\n\\begin{cases}\n0 & 0\\le p\\le \\tfrac13,\\\\\n\\tfrac{\\sqrt{3}}4\\left(p-\\tfrac13\\right) & \\tfrac13<p\\le 1.\n\\end{cases}\n$$\n\n对于划分 $\\{1,2\\}:\\{3,4\\}$，在整个 $[0,1]$ 上均有 $D_{\\mathcal P}(\\rho_p)=0$。",
+          "title": "含白噪声的四量子比特 Smolin 态的希尔伯特–施密特距离猜想",
+          "value": "该公式给出图 10 中整个白噪声族的精确距离曲线，并刻画前三种划分下希尔伯特–施密特距离何时为正。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Xuanran Zhu",
+          "Keyi Huang",
+          "Chao Zhang",
+          "Xinfang Nie",
+          "Qi Zhao",
+          "Dawei Lu"
+        ],
+        "locator": "Appendix G.2, “Four-qubit Smolin state”, printed and PDF p. 11, Eqs. (G4)–(G8). Eqs. (G7)–(G8) give the conjecture. Figure 10 on p. 12 plots the four partitions.",
+        "path": "README.md",
+        "prior_credit": "Zhu et al. posed the distance formula in Appendix G.2 and reported numerical support in Fig. 10. TrureTuring proved the four attained distance formulas in the fixed Lean declaration cited below.",
+        "revision": "059ab88546e94613535cb1bd8e461553419818e2",
+        "sha256": "9a38b3e897cfdeeee33a57bb45fa84f6e9d13bafd9b45c43a2163d542609340d"
+      },
+      "state": "preparing",
+      "target_digest": "7dca80bf695ec5fe7e8ea78055259d7d764f14c51f48b639642b31a5c6525206"
+    }
+  }
 }
