@@ -24,6 +24,30 @@
           "value": "该公式给出图 10 中整个白噪声族的精确距离曲线，并刻画前三种划分下希尔伯特–施密特距离何时为正。"
         }
       },
+      "review": {
+        "boundary_cases": "The domain includes p=0 and p=1. The zero branch includes p=1/3, and the upper branch is positive for every admissible p above it, taking value sqrt(3)/6 at p=1. The pair partition remains zero at all three endpoints and threshold.",
+        "correspondence": {
+          "conclusion": "For each of the first three listed partitions, the distance has an attained minimum equal to zero for p at most 1/3 and to (sqrt(3)/4)(p − 1/3) above 1/3. The attained minimum for the two-pair partition equals zero throughout.",
+          "correspondence": "Four IsLeast conjuncts are evaluated in one fixed order. Each requires a member of the actual distance set and a lower bound for every member. Two-pair index reassociation acts on both matrix coordinates to evaluate separability across {1,2}:{3,4}.",
+          "definitions": "The four-qubit Pauli tensor state and its normalized white-noise mixture are (G4) and (G6). Equation (G5) minimizes the Hilbert–Schmidt norm over the specified partition. The product-pure convention in (1) and (E5) gives the same finite convex hull as block density products by local spectral decomposition.",
+          "hypotheses": "The sole visibility hypothesis is that a real p belongs to the closed interval [0,1]. All four qubits are two-dimensional, and density operators on each specified block are positive semidefinite with trace one.",
+          "reviewer": "site-review-BdKISa39uTkXRTaEuGGb5HJASRmyDl-dcvjXTX3kSc0",
+          "scope": "The target covers the four representative partitions of the four-qubit white-noise family in Appendix G.2. Source equations (G7) and (G8) specify the same distance value. The clause about the two-pair case carries the prior separability cited by the authors. The proposition asserts existence of attaining states with the stated values.",
+          "source_statement": "Appendix G.2 of arXiv:2610.17592v1, PDF p. 11, states the conjecture as (G7) and gives its evaluated form in (G8). The paragraph preceding (G6) identifies the two-pair separable exception, also represented in Fig. 10 on p. 12."
+        },
+        "dependencies": "The frozen target imports Mathlib for finite complex matrices, matrix order, Kronecker products, trace, convex hulls and IsLeast. The proposed proof cites the separate pinned TrureTuring declaration result.",
+        "domains": "Four copies of Fin 2 index the complex 16-by-16 state matrices. Tensor blocks have dimensions 2, 4 or 8 as indicated by their qubit counts. Convex weights and distance values are real.",
+        "evidence": {
+          "audit_sha256": "7d46c252805f083abe7a6c492fdeeb0ff9ec5715c2ef400b9f263bcc9d7300bf",
+          "owner_pull_request": 1,
+          "proposal_sha256": "73b872535bbcaeb33f348bd790970fdb4fc740305ed847e089f61d68dc6b57c8"
+        },
+        "nonvacuity": "The unit interval includes p=0, 1/3 and 1. The normalized identity is a product of four normalized local identities and belongs to every competing separable set. IsLeast also requires attainment for each input.",
+        "preparer": "site-publication-059ab88546e94613535cb1bd8e461553419818e2",
+        "reviewer": "site-review-BdKISa39uTkXRTaEuGGb5HJASRmyDl-dcvjXTX3kSc0",
+        "source_sha256": "9a38b3e897cfdeeee33a57bb45fa84f6e9d13bafd9b45c43a2163d542609340d",
+        "target_digest": "7dca80bf695ec5fe7e8ea78055259d7d764f14c51f48b639642b31a5c6525206"
+      },
       "source": {
         "authors": [
           "Xuanran Zhu",
@@ -39,7 +63,7 @@
         "revision": "059ab88546e94613535cb1bd8e461553419818e2",
         "sha256": "9a38b3e897cfdeeee33a57bb45fa84f6e9d13bafd9b45c43a2163d542609340d"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "7dca80bf695ec5fe7e8ea78055259d7d764f14c51f48b639642b31a5c6525206"
     }
   }
